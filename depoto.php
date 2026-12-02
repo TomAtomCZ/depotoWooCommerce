@@ -8,7 +8,7 @@
  * Author URI:      https://www.depoto.cz
  * Text Domain:     depoto
  * Domain Path:     /languages
- * Version:         1.2.8
+ * Version:         1.2.9
  *
  * @package         Depoto
  */

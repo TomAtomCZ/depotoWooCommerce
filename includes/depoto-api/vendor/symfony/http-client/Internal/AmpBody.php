@@ -42,7 +42,7 @@ class AmpBody implements RequestBody, InputStream
 
         if (\is_resource($body)) {
             $this->offset = ftell($body);
-            $this->length = fstat($body)['size'];
+            $this->length = stream_get_meta_data($body)['seekable'] ? fstat($body)['size'] ?? -1 : -1;
             $this->body = new ResourceInputStream($body);
         } elseif (\is_string($body)) {
             $this->length = \strlen($body);
@@ -139,7 +139,7 @@ class AmpBody implements RequestBody, InputStream
         }
 
         if (!\is_string($data)) {
-            throw new TransportException(sprintf('Return value of the "body" option callback must be string, "%s" returned.', get_debug_type($data)));
+            throw new TransportException(\sprintf('Return value of the "body" option callback must be string, "%s" returned.', get_debug_type($data)));
         }
 
         return new Success($data);
