@@ -11,25 +11,28 @@ class ServerException extends Exception
     protected ResponseInterface $response;
     protected array $errors = [];
 
-    public function __construct(RequestInterface $request, ResponseInterface $response)
+    public function __construct(RequestInterface $request, ResponseInterface $response, int $code = 0, ?\Throwable $previous = null)
     {
         $this->request = $request;
         $this->response = $response;
 
         $res = json_decode((string)$response->getBody(), true);
-        if(isset($res['error'])) {
-            $this->errors[] = $res['error'];
+
+        if ($res) {
+            if (isset($res['error'])) {
+                $this->errors[] = $res['error'];
+            }
+            if (isset($res['errors'])) {
+                $this->errors[] = $res['errors'];
+            }
+            if (isset($res['message'])) {
+                $this->errors[] = $res['message'];
+            }
+        } else {
+            $this->errors[] = $code . ' ' . $response->getReasonPhrase();
         }
 
-        if(isset($res['errors'])) {
-            $this->errors[] = $res['errors'];
-        }
-
-        /**
-         * @todo
-         * set $code
-         */
-        parent::__construct(json_encode($this->errors));
+        parent::__construct(json_encode($this->errors), $code, $previous);
     }
 
     /**
@@ -46,5 +49,10 @@ class ServerException extends Exception
     public function getResponse(): ResponseInterface
     {
         return $this->response;
+    }
+
+    public function getErrors(): array
+    {
+        return $this->errors;
     }
 }
